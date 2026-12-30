@@ -1,115 +1,158 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chilling owner report</title>
-<meta name="description" content="Chilling Space daily owner report: today's results, month to date and key highlights, with a date picker for past days.">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chilling – Báo cáo chủ quán</title>
+<meta name="description" content="Báo cáo hằng ngày cho chủ quán Chilling Space: kết quả hôm nay, lũy kế tháng và điểm nổi bật, xem lại các ngày trước.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#F3EFE6;--panel:#fff;--sand:#E7D0C0;--ink:#3B2F27;--mut:#7A6E66;--line:#DCD3C7;--bur:#6B1F24;--up:#2E7D4F;--dn:#B3261E}
+:root{color-scheme:light;--bg:#F3EFE6;--card:#fff;--ink:#3B2F27;--mut:#7A6E66;--line:#E6DDD2;--bur:#6B1F24;--up:#2E7D4F;--dn:#B3261E;--bar:#B9A797;--neg:#C9B8A8;
+--grab:#00A651;--ipos:#8C3A40;--spf:#EE4D2D}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--ink);color:#F3EFE6;padding:18px 16px}
-.w{max-width:960px;margin:0 auto;padding:0 16px}
-header .w{padding:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:22px;margin:0;font-weight:700;line-height:1.2}h1 small{display:block;font-size:13px;font-weight:400;opacity:.8}
-.pick{display:flex;gap:6px;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ink);color:#F3EFE6;padding:14px 0;position:sticky;top:0;z-index:5}
+.w{max-width:720px;margin:0 auto;padding:0 14px}
+header .w{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0;line-height:1.2}h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.8}
+.pick{display:flex;gap:6px}
 .pick button,.pick select{font:inherit;font-size:16px;height:44px;border-radius:8px;border:1px solid #6d5f55;background:#4a3c33;color:#F3EFE6;padding:0 10px}
-.pick button{width:44px;cursor:pointer}.pick button:disabled{opacity:.35}
-main{padding:8px 0 40px}
-h2{font-size:20px;color:var(--bur);margin:28px 0 4px;line-height:1.2}
-h3{font-size:16px;margin:20px 0 6px}
-.sub{color:var(--mut);font-size:13px;margin:0 0 8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0}
-table{width:100%;border-collapse:collapse}
-th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}
-th:first-child,td:first-child{text-align:left}
-td{padding:7px 6px;border-bottom:1px solid #eee6dc;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
-td i{display:block;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;line-height:1.35}
-tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+.pick button{width:44px}.pick button:disabled{opacity:.35}
+h2{font-size:21px;color:var(--bur);margin:26px 0 2px}
+h3{font-size:16px;margin:20px 0 2px}
+.sub{color:var(--mut);font-size:12.5px;margin:2px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:24px;line-height:1.15}.tile span{font-size:12.5px;color:var(--mut)}.tile em{font-style:normal;font-size:13px}
 .up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mut)}
-.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-.chs .card h4{margin:10px 0 2px;font-size:15px}
-details summary{cursor:pointer;color:var(--bur);padding:8px 0;font-size:14px}
-ul.hl{padding-left:20px;margin:6px 0}ul.hl li{margin:6px 0}
-.defs{font-size:13px;color:var(--mut);margin:10px 0 0}
-.scroll{overflow-x:auto}
-@media(max-width:600px){body{font-size:14px}td,th{padding:6px 3px}table{font-size:12.5px}h1{font-size:19px}.w{padding:0 12px}.card{padding:2px 8px}td i{font-size:11.5px}}
+/* PnL rows */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl .l{font-weight:500}.pl .l i{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--mut)}
+.pl .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pl .v small{display:block;font-size:11.5px;color:var(--mut)}
+.pl .track{grid-column:1/-1;height:6px;background:#F1EBE3;border-radius:3px}
+.pl .track div{height:6px;border-radius:3px;background:var(--bar)}
+.pl.t{border-top:2px solid var(--ink)}.pl.t .l,.pl.t .v b{font-weight:700}
+.pl.t .track div{background:var(--ink)}.pl.c .track div{background:var(--neg)}
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13.5px}
+.hb .n{line-height:1.2}
+.hb .b{height:14px;background:#F1EBE3;border-radius:0 4px 4px 0}.hb .b div{height:14px;border-radius:0 4px 4px 0;background:var(--c,var(--bar))}
+.hb .x{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.stk{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}
+.stk div{height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--ink);margin-top:8px}
+.cols .col{flex:1;display:flex;flex-direction:column-reverse;gap:1px;height:100%;justify-content:flex-start;cursor:pointer}
+.cols .col div:first-child{border-radius:0}.cols .col div:last-child{border-radius:3px 3px 0 0}
+.cols .col.on{outline:2px solid var(--ink);outline-offset:1px}
+.xl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
+.sr{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sr:last-child{border-bottom:0}.sr svg{width:100%;height:34px;display:block}.sr .r{text-align:right;font-weight:700;white-space:nowrap}.sr .r small{display:block;white-space:nowrap;font-weight:400;font-size:11px;color:var(--mut)}
+details summary{cursor:pointer;color:var(--bur);padding:8px 0 2px;font-size:13.5px}
+ul.hl{padding-left:18px;margin:4px 0}ul.hl li{margin:7px 0}
+#tip{position:fixed;z-index:9;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;pointer-events:none;display:none;max-width:240px}
+.foot{font-size:12px;color:var(--mut);margin:18px 0 30px}
 </style></head><body>
-<header><div class="w"><h1>Chilling Space · Owner report<small id="sd">Loading…</small></h1>
-<div class="pick"><button id="pv" aria-label="Previous day">‹</button><select id="ds" aria-label="Report date"></select><button id="nx" aria-label="Next day">›</button></div></div></header>
-<main class="w" id="m"><p class="sub">Loading…</p></main>
+<header><div class="w"><h1>Chilling Space · Báo cáo chủ quán<small id="sd">Đang tải…</small></h1>
+<div class="pick"><button id="pv" aria-label="Ngày trước">‹</button><select id="ds" aria-label="Chọn ngày"></select><button id="nx" aria-label="Ngày sau">›</button></div></div></header>
+<main class="w" id="m"><p class="sub">Đang tải…</p></main><div id="tip"></div>
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const n0=v=>Math.round(v).toLocaleString('en-US');
-const mK=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+(a/1e6).toFixed(2)+'M':a>=1e3?s+Math.round(a/1e3)+'k':s+Math.round(a)};
-const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const dt=s=>{const[y,m,d]=s.split('-');return`${d}/${m}`};
-const wd=s=>WD[new Date(s+'T00:00:00Z').getUTCDay()];
-const CH={ipos:'In store',grab:'GrabFood',spf:'ShopeeFood'};
-const chg=(c,p,cost)=>{if(!p)return'<span class="mu">–</span>';const x=(c-p)/Math.abs(p)*100;const good=cost?x<=0:x>=0;return`<span class="${Math.abs(x)<.5?'mu':good?'up':'dn'}">${x>=0?'+':'−'}${Math.abs(x).toFixed(0)}%</span>`};
-const money=(v,neg)=>{const s=n0(Math.abs(v));return v<0||neg?`<span>−${s}</span>`:s};
+const n0=v=>Math.round(v).toLocaleString('vi-VN');
+const tr=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+(a/1e6).toLocaleString('vi-VN',{maximumFractionDigits:2,minimumFractionDigits:2})+' tr':a>=1e3?s+Math.round(a/1e3)+'k':s+Math.round(a)};
+const TH=['CN','T2','T3','T4','T5','T6','T7'],THL=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const wdi=s=>new Date(s+'T00:00:00Z').getUTCDay();
+const dt=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const CH={grab:'GrabFood',ipos:'Tại quán',spf:'ShopeeFood'},ORD=['grab','ipos','spf'];
+const pct=(c,p,cost)=>{if(!p)return'';const x=(c-p)/Math.abs(p)*100;const good=cost?x<=0:x>=0;return`<span class="${Math.abs(x)<.5?'mu':good?'up':'dn'}">${x>=0?'+':'−'}${Math.abs(x).toLocaleString('vi-VN',{maximumFractionDigits:0})}%</span>`};
+const tip=$('tip');
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';const r=t.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=Math.max(70,r.top-tip.offsetHeight-8)+'px'});
+document.addEventListener('scroll',()=>tip.style.display='none',{passive:true});
 let DATA,IDX={};
-const fmt=(v,kind,neg)=>kind==='n'||!v?n0(v):(neg?'−':'')+n0(Math.abs(v));
-function pnlRows(rows,c,p){return rows.map(([lab,def,k,kind])=>{const cv=typeof k==='function'?k(c):c[k],pv=p?(typeof k==='function'?k(p):p[k]):null;const neg=kind==='cost';const tot=kind==='tot';
- const cls=tot&&cv>=0&&/profit/i.test(lab)?' class="up"':tot&&cv<0?' class="dn"':'';
- if(cv==null)return`<tr><td>${lab}<i>${def}</i></td><td class="mu">not entered</td><td class="mu">${pv==null?'not entered':fmt(pv,kind,neg)}</td><td>–</td></tr>`;
- return`<tr${tot?' class="t"':''}><td>${lab}<i>${def}</i></td><td${cls}>${fmt(cv,kind,neg)}</td><td>${pv==null?'<span class="mu">not entered</span>':fmt(pv,kind,neg)}</td><td>${pv==null?'<span class="mu">–</span>':chg(cv,pv,neg)}</td></tr>`}).join('')}
-function skuTable(list,top){const rows=l=>l.map(([n,q,a])=>`<tr><td>${esc(n)}</td><td>${n0(q)}</td><td>${n0(a)}</td></tr>`).join('');
- const head='<tr><th>Item</th><th>Cups</th><th>Sales</th></tr>';
- if(!list.length)return'<p class="sub">No items.</p>';
- return`<table>${head}${rows(list.slice(0,top))}</table>`+(list.length>top?`<details><summary>Show all ${list.length} items</summary><table>${rows(list.slice(top))}</table></details>`:'')}
-const DEF_SKU='Cups = drinks and food sold; extras (shots, milk, toppings, bean upgrades) are not counted. Sales = in store after discount; GrabFood and ShopeeFood at menu price before discount.';
-const rk=v=>v==='x'?'<span class="mu">–</span>':v==null?'<span class="mu">not in top</span>':'#'+v;
-const rf=v=>v&&v[0]?rk(v[1])+`<i>${dt(v[0])}</i>`:'<span class="mu">–</span>';
+const fx=(v,cost)=>!v?'0':(cost?'−':'')+n0(Math.abs(v));
+function pnl(rows,c,p,base,plab){return rows.map(([lab,def,k,kind])=>{const cv=typeof k==='function'?k(c):c[k],pv=p?(typeof k==='function'?k(p):p[k]):undefined;const cost=kind==='cost',tot=kind==='tot',cnt=kind==='n';
+ const w=cnt||cv==null?0:Math.min(100,Math.abs(cv)/base*100);
+ const cls=tot?(cv<0?'dn':/nhuận/.test(lab)?'up':''):'';
+ const sub=pv===undefined?'':`<small>${plab} ${pv==null?'chưa nhập':cnt?n0(pv):fx(pv,cost)} ${pv?pct(cv,pv,cost):''}</small>`;
+ return`<div class="pl${tot?' t':''}${cost?' c':''}"><div class="l">${lab}<i>${def}</i></div><div class="v"><b class="${cls}">${cv==null?'<span class="mu">chưa nhập</span>':cnt?n0(cv):fx(cv,cost)}</b>${sub}</div>${cnt?'':`<div class="track"><div style="width:${w}%"></div></div>`}</div>`}).join('')}
+function bars(list,top,color,unit){if(!list.length)return'<p class="sub">Không có món.</p>';const mx=Math.max(...list.map(x=>x[2]),1);
+ const row=([n,q,a])=>`<div class="n" title="${esc(n)}">${esc(n)}</div><div class="b" data-tip="${esc(n)}: ${n0(q)} ly · ${n0(a)}đ"><div style="width:${Math.max(1,a/mx*100)}%;--c:${color||'var(--bar)'}"></div></div><div class="x">${tr(a)} · ${q} ly</div>`;
+ return`<div class="hb">${list.slice(0,top).map(row).join('')}</div>`+(list.length>top?`<details><summary>Xem tất cả ${list.length} món</summary><div class="hb">${list.slice(top).map(row).join('')}</div></details>`:'')}
+function stack(ch,keys){const tot=keys.reduce((s,k)=>s+((ch[k]||{}).g||0),0)||1;
+ return`<div class="stk">${keys.filter(k=>(ch[k]||{}).g).map(k=>`<div style="width:${ch[k].g/tot*100}%;background:var(--${k})" data-tip="${CH[k]}: ${n0(ch[k].g)}đ · ${ch[k].o} đơn"></div>`).join('')}</div>
+ <div class="lg">${keys.filter(k=>(ch[k]||{}).g).map(k=>`<span><i style="background:var(--${k})"></i>${CH[k]} ${tr(ch[k].g)} (${Math.round(ch[k].g/tot*100)}%)</span>`).join('')}</div>`}
+function spark(ser,first){const n=ser.length;if(!n)return'';const W=100,H=34,cap=60,y=v=>3+(Math.min(v,cap)-1)/(cap-1)*(H-6);let pts=[],seg=[],dots='';
+ ser.forEach(([d,v],i)=>{const x=n>1?i/(n-1)*W:W/2;if(typeof v==='number'){seg.push(`${x.toFixed(1)},${y(v).toFixed(1)}`)}else{if(seg.length)pts.push(seg),seg=[];if(v===null)dots+=`<circle cx="${x.toFixed(1)}" cy="${H-3}" r="1.6" fill="#C9B8A8"/>`}});if(seg.length)pts.push(seg);
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-tip="${esc(ser.filter(s=>s[1]!=='x').map(s=>dt(s[0])+': '+(s[1]==null?'ngoài top':'#'+s[1])).join(' · '))}"><line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="#E6DDD2" vector-effect="non-scaling-stroke"/>${pts.map(p=>p.length>1?`<polyline points="${p.join(' ')}" fill="none" stroke="#6B1F24" stroke-width="2" vector-effect="non-scaling-stroke"/>`:`<circle cx="${p[0].split(',')[0]}" cy="${p[0].split(',')[1]}" r="2" fill="#6B1F24"/>`).join('')}${dots}</svg>`}
+const rk=v=>v==='x'?'–':v==null?'ngoài top':'#'+v;
 function render(d){const r=IDX[d];if(!r)return;const i=DATA.days.indexOf(r);
  $('ds').value=d;$('pv').disabled=i<=0;$('nx').disabled=i>=DATA.days.length-1;
- $('sd').textContent=`${wd(d)} ${dt(d)}/${d.slice(0,4)} · full day, shop open 7:15–17:30`;
- const T=r.day,A=r.avg4,M=r.mtd,P=r.pm,m0=d.slice(0,8)+'01';
- const today=[['Orders','Number of bills.','o','n'],['Revenue','Bill value before discounts and app fees.','g'],['Average order value','Revenue ÷ orders.','aov'],
-  ['− Discounts','Discounts the shop pays (in store and app promos).','disc','cost'],['− App commission','GrabFood 25%, ShopeeFood 18% of the bill.','comm','cost'],['− App tax','4.5% tax GrabFood and ShopeeFood hold back.','tax','cost'],
-  ['= Net revenue','Money the shop keeps from sales.','net','tot']];
- const mtd=[...today.slice(0,6),['= Net revenue','Money the shop keeps from sales.','net','tot'],['− COGS','Ingredients and packaging, 19% of revenue.','cogs','cost'],['= Gross profit','Net revenue − COGS.','gp','tot'],
-  ['− Staff','Full month, not split by day.',x=>DATA.costs.staffMonth,'cost'],['− Utilities','Electricity, water, internet. Full month.',x=>DATA.costs.utilMonth,'cost'],['− Rent','Premises are free.',x=>DATA.costs.rentMonth,'cost'],
-  ['− Grab ads','Grab search ads, entered by hand',x=>x.adsThrough?x.ads:null,'cost'],['= Net profit','Gross profit − full-month fixed costs − Grab ads.','np','tot']];
- mtd[12][1]=`Grab search ads, entered by hand${M.adsThrough?' (to '+dt(M.adsThrough)+')':' (none entered)'}.`;
- const prng=r.pmRange?`${dt(r.pmRange[0])}–${dt(r.pmRange[1])}`:'–';
- const chs=Object.keys(CH).filter(k=>r.sku.ch[k]||T.ch[k]);
+ const W=THL[wdi(d)],w=TH[wdi(d)];
+ $('sd').textContent=`${W}, ${dt(d)}/${d.slice(0,4)} · cả ngày (mở cửa 7:15–17:30)`;
+ const T=r.day,A=r.avg4,M=r.mtd,P=r.pm&&r.pm.o?r.pm:null,m0=d.slice(0,8)+'01',prng=r.pmRange?`${dt(r.pmRange[0])}–${dt(r.pmRange[1])}`:'';
+ const avgL=A.n?`TB ${A.n} ${W} trước`:'';
+ const R=[['Số đơn','Số hóa đơn.','o','n'],['Doanh thu','Giá trị hóa đơn trước giảm giá và phí sàn.','g'],['Giá trị TB/đơn','Doanh thu ÷ số đơn.','aov','n'],
+  ['− Giảm giá','Khoản giảm giá quán chịu (tại quán và khuyến mãi trên app).','disc','cost'],['− Phí sàn','GrabFood 25%, ShopeeFood 18% giá trị đơn.','comm','cost'],['− Thuế sàn giữ lại','4,5% thuế GrabFood và ShopeeFood khấu trừ.','tax','cost'],
+  ['= Doanh thu thuần','Tiền quán thực giữ lại từ bán hàng.','net','tot']];
+ const RM=[...R,['− Giá vốn','Nguyên liệu và bao bì, 19% doanh thu.','cogs','cost'],['= Lợi nhuận gộp','Doanh thu thuần − giá vốn.','gp','tot'],
+  ['− Lương nhân viên','Tính cả tháng, không chia theo ngày.',x=>DATA.costs.staffMonth,'cost'],['− Điện, nước, internet','Tính cả tháng.',x=>DATA.costs.utilMonth,'cost'],['− Mặt bằng','Không mất phí.',x=>DATA.costs.rentMonth,'cost'],
+  ['− Quảng cáo Grab',`Quảng cáo tìm kiếm Grab, nhập tay${M.adsThrough?' (đến '+dt(M.adsThrough)+')':''}.`,x=>x.adsThrough?x.ads:null,'cost'],['= Lợi nhuận ròng','Lợi nhuận gộp − chi phí cố định cả tháng − quảng cáo Grab.','np','tot']];
+ const chs=ORD.filter(k=>T.ch[k]);
+ // daily columns for the month
+ const md=DATA.days.filter(x=>x.d.slice(0,7)===d.slice(0,7)&&x.d<=d),dim=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).getUTCDate();
+ const mx=Math.max(...md.map(x=>x.day.g),1);const byD={};md.forEach(x=>byD[x.d]=x);
+ let cols='';for(let k=1;k<=dim;k++){const dd=d.slice(0,8)+String(k).padStart(2,'0'),x=byD[dd];
+  cols+=x?`<div class="col${dd===d?' on':''}" data-d="${dd}" data-tip="${TH[wdi(dd)]} ${dt(dd)}: ${n0(x.day.g)}đ · ${x.day.o} đơn<br>${ORD.filter(c=>x.day.ch[c]).map(c=>CH[c]+' '+tr(x.day.ch[c].g)).join(' · ')}">${ORD.map(c=>x.day.ch[c]?`<div style="height:${x.day.ch[c].g/mx*100}%;background:var(--${c})"></div>`:'').join('')}</div>`:'<div class="col"></div>'}
  // highlights
  const H=[];
- H.push(A.n?`Revenue ${mK(T.g)}, ${chg(T.g,A.g)} vs the average of the last ${A.n} ${wd(d)}s (${mK(A.g)}); ${T.o} orders.`:`Revenue ${mK(T.g)}; ${T.o} orders.`);
- r.big.forEach(b=>H.push(`Group order (${esc(CH[b[1]]||b[1])}) at ${esc(b[2])}: ${mK(b[3])}, ${b[4]} items, ${Math.round(b[3]/T.g*100)}% of today's revenue.`));
- if(r.sku.all.length)H.push(`Top sellers: ${r.sku.all.slice().sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,3).map(x=>`${esc(x[0])} (${x[1]})`).join(', ')}.`);
- if(P&&P.g)H.push(`Month to date: revenue ${mK(M.g)} (${chg(M.g,P.g)} vs ${prng}), gross profit ${mK(M.gp)} (${chg(M.gp,P.gp)}), net profit ${mK(M.np)}.`);
+ H.push(A.n?`Doanh thu ${tr(T.g)}, ${pct(T.g,A.g)} so với TB ${A.n} ${W} trước (${tr(A.g)}); ${T.o} đơn.`:`Doanh thu ${tr(T.g)}; ${T.o} đơn.`);
+ r.big.forEach(b=>H.push(`Đơn nhóm (${esc(CH[b[1]]||b[1])}) lúc ${esc(b[2])}: ${tr(b[3])}, ${b[4]} món, chiếm ${Math.round(b[3]/T.g*100)}% doanh thu hôm nay.`));
+ if(r.sku.all.length)H.push(`Bán chạy: ${r.sku.all.slice().sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,3).map(x=>`${esc(x[0])} (${x[1]} ly)`).join(', ')}.`);
+ if(P)H.push(`Lũy kế tháng: doanh thu ${tr(M.g)} (${pct(M.g,P.g)} so với ${prng}), lợi nhuận gộp ${tr(M.gp)} (${pct(M.gp,P.gp)}), lợi nhuận ròng ${tr(M.np)}.`);
  const s=r.search;
+ const DEFSKU='Ly = đồ uống và bánh đã bán, không tính thêm shot, sữa, topping, đổi hạt. Doanh số món: tại quán là sau giảm giá; GrabFood và ShopeeFood theo giá menu trước giảm giá.';
  $('m').innerHTML=`
-<h2>Today performance</h2><p class="sub">${wd(d)} ${dt(d)} compared with the average of the last ${A.n} ${wd(d)}s.</p>
-<h3>PnL to net revenue</h3><div class="card"><table><tr><th>Line</th><th>Today</th><th>Avg last ${A.n} ${wd(d)}s</th><th>Change</th></tr>${pnlRows(today,T,A)}</table></div>
-<h3>Sales by SKU</h3><p class="sub">${DEF_SKU}</p><div class="card">${skuTable(r.sku.all,10)}</div>
-<h3>Sales by channel by SKU</h3><p class="sub">Orders and revenue per channel, then its items.</p>
-<div class="chs">${chs.map(k=>{const c=T.ch[k]||{o:0,g:0};return`<div class="card"><h4>${CH[k]}</h4><p class="sub">${c.o} orders · revenue ${n0(c.g)} · net revenue ${n0(c.net||0)}</p>${skuTable(r.sku.ch[k]||[],8)}</div>`}).join('')}</div>
+<h2>Hôm nay</h2><p class="sub">${W} ${dt(d)}${A.n?`, so với trung bình ${A.n} ${W} trước`:''}.</p>
+<div class="tiles"><div class="tile"><span>Doanh thu</span><b>${tr(T.g)}</b><em>${pct(T.g,A.g)} <span>${avgL}</span></em></div>
+<div class="tile"><span>Doanh thu thuần</span><b>${tr(T.net)}</b><em>${pct(T.net,A.net)} <span>${avgL}</span></em></div>
+<div class="tile"><span>Số đơn</span><b>${T.o}</b><em>${pct(T.o,A.o)} <span>${avgL}</span></em></div>
+<div class="tile"><span>Giá trị TB/đơn</span><b>${tr(T.aov)}</b><em>${pct(T.aov,A.aov)} <span>${avgL}</span></em></div></div>
+<h3>Lãi lỗ đến doanh thu thuần</h3><p class="sub">Thanh ngang = tỉ lệ so với doanh thu. Dòng nhỏ = ${avgL||'kỳ so sánh'}.</p>
+<div class="card">${pnl(R,T,A.n?A:null,T.g||1,'TB')}</div>
+<h3>Doanh thu theo món</h3><p class="sub">${DEFSKU}</p><div class="card">${bars(r.sku.all,10)}</div>
+<h3>Doanh thu theo kênh và món</h3><div class="card">${stack(T.ch,ORD)}</div>
+${chs.map(k=>`<div class="card"><b>${CH[k]}</b> <span class="sub">${T.ch[k].o} đơn · doanh thu ${n0(T.ch[k].g)}đ · thuần ${n0(T.ch[k].net)}đ</span>${bars(r.sku.ch[k]||[],5,`var(--${k})`)}</div>`).join('')}
 
-<h2>MTD performance</h2><p class="sub">Month to date ${dt(m0)}–${dt(d)} compared with the same days last month (${prng}).</p>
-<h3>PnL to net profit</h3><div class="card"><table><tr><th>Line</th><th>${dt(m0)}–${dt(d)}</th><th>${prng}</th><th>Change</th></tr>${pnlRows(mtd,M,P&&P.o?P:null)}</table></div>
-<h3>Search trend</h3><p class="sub">Chilling's position in GrabFood search at the shop, from the last scan of the day. "Not in top" = not in the results checked (top 52 or more); – = not checked that day. First check = the first day this month the keyword was checked. Hanoi searches = searches in 2 weeks, from the FnB knowledge base.</p>
-${s?`<div class="card scroll"><table><tr><th>Keyword</th><th>Hanoi searches</th><th>First check</th><th>7 days ago</th><th>Today</th></tr>${s.grab.map(x=>`<tr><td>${esc(x[0])}</td><td>${typeof x[1]==='number'?n0(x[1]):'<span class="mu">–</span>'}</td><td>${rf(x[2])}</td><td>${rk(x[3])}</td><td><b>${rk(x[4])}</b></td></tr>`).join('')}</table></div>
-<p class="sub">ShopeeFood web search, Ba Đình district:</p><div class="card scroll"><table><tr><th>Keyword</th><th>First check</th><th>7 days ago</th><th>Today</th></tr>${s.spf.filter(x=>[x[1]&&x[1][1],x[2],x[3]].some(v=>typeof v==='number')).map(x=>`<tr><td>${esc(x[0])}</td><td>${rf(x[1])}</td><td>${rk(x[2])}</td><td><b>${rk(x[3])}</b></td></tr>`).join('')||'<tr><td colspan="4" class="mu">Chilling not in results for any keyword.</td></tr>'}</table></div>`:'<p class="sub">No search scan on this day.</p>'}
-<h3>Sales by SKU</h3><p class="sub">${DEF_SKU}</p><div class="card">${skuTable(r.msku.all,10)}</div>
-<h3>Sales by channel and comparison</h3><p class="sub">Change = vs the same days last month (${prng}).</p>
-<div class="card"><table><tr><th>Channel</th><th>Orders</th><th>Revenue</th><th>Net revenue</th><th>Change in revenue</th></tr>${Object.keys(CH).filter(k=>M.ch[k]||(P.ch||{})[k]).map(k=>{const c=M.ch[k]||{o:0,g:0,net:0},p=(P.ch||{})[k];return`<tr><td>${CH[k]}</td><td>${n0(c.o)}</td><td>${n0(c.g)}</td><td>${n0(c.net)}</td><td>${p?chg(c.g,p.g):'–'}</td></tr>`}).join('')}
-<tr class="t"><td>Total</td><td>${n0(M.o)}</td><td>${n0(M.g)}</td><td>${n0(M.net)}</td><td>${P.g?chg(M.g,P.g):'–'}</td></tr></table></div>
+<h2>Lũy kế tháng</h2><p class="sub">${dt(m0)}–${dt(d)}${P?`, so với cùng kỳ tháng trước (${prng})`:''}.</p>
+<div class="tiles"><div class="tile"><span>Doanh thu</span><b>${tr(M.g)}</b><em>${P?pct(M.g,P.g):''} <span>${P?'cùng kỳ':''}</span></em></div>
+<div class="tile"><span>Lợi nhuận ròng</span><b class="${M.np<0?'dn':'up'}">${tr(M.np)}</b><em>${P?pct(M.np,P.np):''} <span>${P?'cùng kỳ':''}</span></em></div></div>
+<h3>Doanh thu theo ngày</h3><p class="sub">Chạm vào cột để xem số. Cột có viền = ngày đang xem.</p>
+<div class="card"><div class="lg">${ORD.map(k=>`<span><i style="background:var(--${k})"></i>${CH[k]}</span>`).join('')}</div><div class="cols">${cols}</div><div class="xl"><span>01/${d.slice(5,7)}</span><span>15/${d.slice(5,7)}</span><span>${dim}/${d.slice(5,7)}</span></div></div>
+<h3>Lãi lỗ đến lợi nhuận ròng</h3><p class="sub">Thanh ngang = tỉ lệ so với doanh thu. Dòng nhỏ = cùng kỳ tháng trước${prng?' ('+prng+')':''}.</p>
+<div class="card">${pnl(RM,M,P,M.g||1,'Cùng kỳ')}</div>
+<h3>Xu hướng tìm kiếm</h3><p class="sub">Thứ hạng của Chilling khi tìm trên GrabFood tại quán, lần quét cuối mỗi ngày trong tháng. Đường càng cao càng tốt (#1 ở trên cùng); chấm xám = ngoài top (không có trong các kết quả đã xem, top 52 trở lên); khoảng trống = hôm đó không quét.</p>
+${s?`<div class="card">${s.grab.map(x=>`<div class="sr"><div>${esc(x[0])}${typeof x[1]==='number'?`<small class="sub" style="display:block;margin:0">${n0(x[1])} lượt tìm/2 tuần</small>`:''}</div>${spark(s.ser[x[0]]||[])}<div class="r">${rk(x[4])}<small>đầu tháng ${x[2]?rk(x[2][1]):'–'}</small></div></div>`).join('')}</div>
+<p class="sub">ShopeeFood (web), quận Ba Đình: ${s.spf.filter(x=>typeof x[3]==='number').map(x=>`${esc(x[0])} #${x[3]}`).join(' · ')||'Chilling ngoài top ở mọi từ khóa'}.</p>`:'<p class="sub">Không có lần quét nào trong ngày này.</p>'}
+<h3>Doanh thu theo món</h3><p class="sub">${DEFSKU}</p><div class="card">${bars(r.msku.all,10)}</div>
+<h3>Theo kênh, so với tháng trước</h3><p class="sub">Thanh đậm = tháng này, thanh nhạt = cùng kỳ tháng trước${prng?' ('+prng+')':''}.</p>
+<div class="card">${(()=>{const ks=ORD.filter(k=>M.ch[k]||(P&&P.ch[k]));const mxc=Math.max(...ks.map(k=>Math.max((M.ch[k]||{}).g||0,P&&P.ch[k]?P.ch[k].g:0)),1);
+ return ks.map(k=>{const c=M.ch[k]||{o:0,g:0,net:0},p=P&&P.ch[k];return`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><b>${CH[k]}</b><span>${tr(c.g)} ${p?pct(c.g,p.g):''}</span></div>
+ <div class="b" style="height:12px;margin:4px 0 2px" data-tip="${CH[k]} tháng này: ${n0(c.g)}đ · ${c.o} đơn · thuần ${n0(c.net)}đ"><div style="height:12px;width:${c.g/mxc*100}%;background:var(--${k});border-radius:0 4px 4px 0"></div></div>
+ <div class="b" style="height:8px" data-tip="${CH[k]} cùng kỳ: ${p?n0(p.g)+'đ · '+p.o+' đơn':'không có'}"><div style="height:8px;width:${p?p.g/mxc*100:0}%;background:var(--${k});opacity:.35;border-radius:0 4px 4px 0"></div></div>
+ <div class="sub" style="margin:2px 0 0">${n0(c.o)} đơn · thuần ${n0(c.net)}đ${p?` · cùng kỳ ${tr(p.g)}, ${p.o} đơn`:''}</div></div>`}).join('')})()}</div>
 
-<h2>Key highlights</h2><div class="card"><ul class="hl">${H.map(h=>`<li>${h}</li>`).join('')}</ul></div>
-<p class="defs">Source: iPOS (Fabi), GrabFood, ShopeeFood (ShopeeFood orders from Fabi). Same numbers as the Chilling daily sales report; net profit here also subtracts Grab ads.</p>`;
+<h2>Điểm nổi bật</h2><div class="card"><ul class="hl">${H.map(h=>`<li>${h}</li>`).join('')}</ul></div>
+<p class="foot">Nguồn: iPOS (Fabi), GrabFood, ShopeeFood (đơn ShopeeFood lấy từ Fabi). Số liệu giống báo cáo bán hàng hằng ngày của Chilling; lợi nhuận ròng ở đây có trừ quảng cáo Grab.</p>`;
+ document.querySelectorAll('.col[data-d]').forEach(c=>c.addEventListener('click',()=>{if(c.dataset.d!==d)location.hash=c.dataset.d}));
  if(location.hash.slice(1)!==d)history.replaceState(null,'','#'+d)}
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{DATA=j;j.days.forEach(x=>IDX[x.d]=x);
- $('ds').innerHTML=j.days.slice().reverse().map(x=>`<option value="${esc(x.d)}">${wd(x.d)} ${dt(x.d)}/${x.d.slice(2,4)}</option>`).join('');
- const go=()=>render(IDX[location.hash.slice(1)]?location.hash.slice(1):j.days[j.days.length-1].d);go();
- addEventListener('hashchange',go);
+ $('ds').innerHTML=j.days.slice().reverse().map(x=>`<option value="${esc(x.d)}">${TH[wdi(x.d)]} ${dt(x.d)}/${x.d.slice(2,4)}</option>`).join('');
+ const go=()=>{render(IDX[location.hash.slice(1)]?location.hash.slice(1):j.days[j.days.length-1].d);};go();
+ addEventListener('hashchange',()=>{go();scrollTo(0,0)});
  $('ds').addEventListener('change',e=>{location.hash=e.target.value});
  const step=k=>{const i=j.days.findIndex(x=>x.d===$('ds').value)+k;if(j.days[i])location.hash=j.days[i].d};
  $('pv').addEventListener('click',()=>step(-1));$('nx').addEventListener('click',()=>step(1));
-}).catch(e=>{$('m').innerHTML='<p class="sub">Could not load data.</p>'});
+}).catch(()=>{$('m').innerHTML='<p class="sub">Không tải được dữ liệu.</p>'});
 }
 </script></body></html>
