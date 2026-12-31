@@ -30,7 +30,7 @@ select{font:500 14px Inter;color:var(--text);background:var(--surface);border:0;
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
 .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
-.t{background:var(--surface);box-shadow:var(--sh);border-radius:10px;padding:10px 12px}.t small{display:block;font-size:13px;color:var(--muted)}.t b{font:700 20px Inter;white-space:nowrap}.t .d{font:700 13px Inter;white-space:nowrap;display:inline-block}
+.t{background:var(--s2);border-radius:10px;padding:10px 12px}.t small{display:block;font-size:13px;color:var(--muted)}.t b{font:700 20px Inter;white-space:nowrap}.t .d{font:700 13px Inter;margin-left:6px;white-space:nowrap}
 .pl{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto minmax(64px,max-content);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .pl:last-child{border-bottom:0}
 .pl i{display:block;font-style:normal;font-size:12px;color:var(--subtle);line-height:1.35}
@@ -41,7 +41,7 @@ select{font:500 14px Inter;color:var(--text);background:var(--surface);border:0;
 .pl.fx>span{color:var(--muted)}
 .dg{color:var(--ok)}.dr{color:var(--err)}.dn{color:var(--subtle)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}.it b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.it .hb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--acc);margin-top:-3px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}.tabs button{font:600 14px Inter;color:var(--muted);background:none;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;min-height:40px}.tabs button.on{background:var(--accs);color:var(--acct)}.pane{display:none;flex-direction:column;gap:14px}.pane.on{display:flex}
 .stk{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;margin:4px 0 8px}
 .lg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 .cols{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line);margin-top:10px}
@@ -62,7 +62,8 @@ details summary{cursor:pointer;color:var(--acct);font:600 13px Inter;padding:8px
 </style></head><body>
 <header class="top"><div class="logo"><i></i>Chilling Space</div><div class="crumb">Báo cáo chủ quán</div><span class="pill" id="upd"></span></header>
 <main class="wrap">
- <div class="bar"><span class="fl">Ngày</span><div class="seg" id="dsel"></div><select id="ds" aria-label="Chọn ngày khác"></select></div>
+ <div class="tabs" id="tabs"><button data-t="0" class="on">1 · Hôm nay</button><button data-t="1">2 · Lũy kế tháng</button><button data-t="2">3 · Điểm nổi bật</button></div>
+ <div class="bar"><span class="fl">Ngày</span><div class="seg" id="dsel"></div><select id="ds" aria-label="Chọn ngày khác"></select><span class="rl" id="vs" style="margin-left:auto"></span></div>
  <div id="m"><p class="src">Đang tải…</p></div>
 </main><div id="tip"></div>
 <script>
@@ -81,7 +82,7 @@ function dl(c,p,inv){if(!p)return'';const x=(c-p)/Math.abs(p)*100,good=inv?x<=0:
 const tip=$('tip');
 document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';const r=t.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=Math.max(62,r.top-tip.offsetHeight-8)+'px'});
 addEventListener('scroll',()=>tip.style.display='none',{passive:true});
-let DATA,IDX={};
+let DATA,IDX={};let TAB=0;const showTab=()=>{document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===TAB));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===TAB))};document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){TAB=+b.dataset.t;showTab()}});
 function lines(rows,c,p,plab){const base=c.g||1;return rows.map(([lab,def,k,kind])=>{const cv=typeof k==='function'?k(c):c[k],pv=p?(typeof k==='function'?k(p):p[k]):undefined;
  const cost=kind==='cost',tot=kind==='tot',cnt=kind==='n';
  const w=cnt||cv==null?0:Math.min(1,Math.abs(cv)/base)*100;
@@ -89,7 +90,7 @@ function lines(rows,c,p,plab){const base=c.g||1;return rows.map(([lab,def,k,kind
  const pvs=pv===undefined?'':pv==null?'chưa nhập':(cost&&pv?'−':'')+n0(Math.abs(pv));
  return`<div class="pl${tot?' t2':''}${cost?' fx':''}"><span>${lab}<i>${def}</i></span><div class="b" style="width:${Math.max(w,cnt?0:.5)}%;background:${tot?'var(--text)':cost?'#5b6785':'var(--ok)'}"></div><b${tot&&cv<0?' class="neg"':''}>${val}</b> <span class="d">${pv!=null&&cv!=null?dl(cv,pv,cost):''}${pvs?`<small>${plab} ${pvs}</small>`:''}</span></div>`}).join('')}
 function items(list,top,color,tot){if(!list.length)return'<div class="empty">Không có món.</div>';const mx=Math.max(...list.map(x=>x[2]),1);
- const row=([n,q,a])=>`<div class="it" data-tip="${esc(n)}: ${q} ly · ${n0(a)}"><span>${esc(n)}</span><b>${q} ly</b><b>${fK(a)}${tot?' · '+Math.round(a/tot*100)+'%':''}</b><div class="hb" style="width:${Math.max(1,a/mx*100)}%;${color?'background:'+color:''}"></div></div>`;
+ const row=([n,q,a])=>`<div class="it" data-tip="${esc(n)}: ${q} ly · ${n0(a)}"><span>${esc(n)}</span><b>${q} ly</b><b>${fK(a)}${tot?' · '+Math.round(a/tot*100)+'%':''}</b></div>`;
  return list.slice(0,top).map(row).join('')+(list.length>top?`<details><summary>Xem tất cả ${list.length} món</summary>${list.slice(top).map(row).join('')}</details>`:'')}
 function spark(ser){const n=ser.length;if(!n)return'<svg></svg>';const W=100,H=32,cap=60,y=v=>3+(Math.min(v,cap)-1)/(cap-1)*(H-6);let segs=[],seg=[],dots='';
  ser.forEach(([d,v],i)=>{const x=n>1?i/(n-1)*W:W/2;if(typeof v==='number')seg.push([x,y(v)]);else{if(seg.length)segs.push(seg),seg=[];if(v===null)dots+=`<line x1="${x}" x2="${x}" y1="${H-4}" y2="${H-1}" stroke="var(--subtle)" stroke-width="2" vector-effect="non-scaling-stroke"/>`}});if(seg.length)segs.push(seg);
@@ -119,8 +120,7 @@ function render(d){const r=IDX[d];if(!r)return;dayButtons(d);
  const stack=ch=>{const t=ORD.reduce((a,k)=>a+((ch[k]||{}).g||0),0)||1;return`<div class="stk">${ORD.filter(k=>(ch[k]||{}).g).map(k=>`<div style="width:${ch[k].g/t*100}%;background:var(--${k})" data-tip="${CH[k]}: ${n0(ch[k].g)} · ${ch[k].o} đơn"></div>`).join('')}</div>`};
  $('m').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
 <h1>${TH[wdi(d)]} ${dt(d)}: doanh thu = <b>${fK(T.g)}</b> ${dl(T.g,A.g)} · ${T.o} đơn</h1>
-<div class="rl">${A.n?`So với TB ${A.n} ${W} trước`:'Chưa có ngày cùng thứ để so sánh'} · cả ngày, mở cửa 7:15–17:30</div>
-<h2>1 · Hôm nay</h2>
+<div class="pane" data-p="0">
 <div class="kp"><div class="t"><small>Doanh thu</small><b>${fK(T.g)}</b> <span class="d">${dl(T.g,A.g)}</span></div><div class="t"><small>Số đơn</small><b>${T.o}</b> <span class="d">${dl(T.o,A.o)}</span></div><div class="t"><small>Giá trị TB/đơn</small><b>${fK(T.aov)}</b> <span class="d">${dl(T.aov,A.aov)}</span></div><div class="t"><small>Doanh thu thuần</small><b>${fK(T.net)}</b> <span class="d">${dl(T.net,A.net)}</span></div></div>
 <section class="card"><h3>Lãi lỗ đến doanh thu thuần <small>${A.n?`so với TB ${A.n} ${W} trước`:''}</small></h3>${lines(R,T,A.n?A:null,'TB')}</section>
 <div class="grid">
@@ -128,7 +128,7 @@ function render(d){const r=IDX[d];if(!r)return;dayButtons(d);
 <section class="card"><h3>Theo kênh và món <small>hôm nay</small></h3>${stack(T.ch)}<div class="lg">${chs.map(k=>`<span><i style="background:var(--${k})"></i>${CH[k]} ${fK(T.ch[k].g)} (${Math.round(T.ch[k].g/tot*100)}%) · ${T.ch[k].o} đơn</span>`).join('')}</div>
 ${chs.map(k=>`<h3 style="margin-top:14px;font-size:15px"><span><span class="dot" style="background:var(--${k})"></span>${CH[k]}</span><small>thuần ${fK(T.ch[k].net)}</small></h3>${items(r.sku.ch[k]||[],5,`var(--${k})`)}`).join('')}</section>
 </div>
-<h2>2 · Lũy kế tháng (${dt(m0)}–${dt(d)})</h2>
+</div><div class="pane" data-p="1"><h3 style="font:700 17px Inter">Lũy kế tháng ${dt(m0)}–${dt(d)} <span class="rl">so với cùng kỳ ${prng}</span></h3>
 <div class="kp"><div class="t"><small>Doanh thu</small><b>${fK(M.g)}</b> <span class="d">${P?dl(M.g,P.g):''}</span></div><div class="t"><small>Số đơn</small><b>${n0(M.o)}</b> <span class="d">${P?dl(M.o,P.o):''}</span></div><div class="t"><small>Lợi nhuận gộp</small><b class="${M.gp<0?'dr':'dg'}">${fK(M.gp)}</b> <span class="d">${P?dl(M.gp,P.gp):''}</span></div><div class="t"><small>Lợi nhuận ròng</small><b class="${M.np<0?'dr':'dg'}">${fK(M.np)}</b> <span class="d">${P?dl(M.np,P.np):''}</span></div></div>
 <div class="grid">
 <section class="card"><h3>Lãi lỗ đến lợi nhuận ròng <small>${P?'so với cùng kỳ '+prng:''}</small></h3>${lines(RM,M,P,'Cùng kỳ')}</section>
@@ -143,9 +143,10 @@ ${ORD.filter(k=>M.ch[k]||(P&&P.ch[k])).map(k=>{const c=M.ch[k]||{o:0,g:0,net:0},
 ${s?s.grab.map(x=>`<div class="sr"><span>${esc(x[0])}${typeof x[1]==='number'?`<small>${n0(x[1])} lượt tìm/2 tuần</small>`:''}</span>${spark(s.ser[x[0]]||[])}<b>${rk(x[4])}<small>đầu tháng ${x[2]?rk(x[2][1]):'–'}</small></b></div>`).join('')+`<p class="src" style="margin-top:8px">ShopeeFood (web), Ba Đình: ${s.spf.filter(x=>typeof x[3]==='number').map(x=>`${esc(x[0])} #${x[3]}`).join(' · ')||'ngoài top ở mọi từ khóa'}.</p>`:'<div class="empty">Không có lần quét trong ngày này.</div>'}</section>
 <section class="card"><h3>Doanh thu theo món <small>lũy kế tháng</small></h3><p class="def">${DEFSKU}</p>${items(r.msku.all,10,null,M.g)}</section>
 </div>
-<h2>3 · Điểm nổi bật</h2>
+</div><div class="pane" data-p="2">
 <section class="card"><ul class="hl">${H.map(h=>`<li>${h}</li>`).join('')}</ul></section>
-<p class="src">Nguồn: iPOS (Fabi), GrabFood, ShopeeFood (đơn ShopeeFood lấy từ Fabi). Số liệu giống báo cáo bán hàng hằng ngày; lợi nhuận ròng ở đây có trừ quảng cáo Grab.</p></div>`;
+</div><p class="src">Nguồn: iPOS (Fabi), GrabFood, ShopeeFood (đơn ShopeeFood lấy từ Fabi). Số liệu giống báo cáo bán hàng hằng ngày; lợi nhuận ròng ở đây có trừ quảng cáo Grab.</p></div>`;
+ $('vs').textContent=A.n?`So với TB ${A.n} ${W} trước`:'';showTab();
  document.querySelectorAll('.col[data-d]').forEach(c=>c.addEventListener('click',()=>{if(c.dataset.d!==d)location.hash=c.dataset.d}));
  if(location.hash.slice(1)!==d)history.replaceState(null,'','#'+d)}
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{DATA=j;j.days.forEach(x=>IDX[x.d]=x);
