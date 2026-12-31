@@ -64,7 +64,7 @@ details summary{cursor:pointer;color:var(--acct);font:600 13px Inter;padding:8px
 .empty{font-size:14px;color:var(--subtle);background:var(--s2);border-radius:10px;padding:12px 14px}
 #tip{position:fixed;z-index:20;background:var(--text);color:var(--surface);font-size:12.5px;padding:6px 9px;border-radius:6px;pointer-events:none;display:none;max-width:250px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
-@media(max-width:520px){.tb:not(.heat) td:last-child{white-space:normal}.tb{font-size:12.5px}.tb th,.tb td{padding:7px 3px}.tb th{font-size:11.5px}.tb .d,.tb td span.dg,.tb td span.dr{white-space:normal}.pl{grid-template-columns:minmax(0,1fr) 74px 104px}.pl>div{display:none}.crumb{display:none}.card{padding:14px}}
+@media(max-width:520px){.tb:not(.heat) td:last-child{white-space:normal}.tb{font-size:12.5px}.tb th,.tb td{padding:7px 3px}.tb th{font-size:11.5px}.tb .d,.tb td span.dg,.tb td span.dr{white-space:normal}.pl{grid-template-columns:minmax(0,1fr) 70px 118px;gap:4px 8px}.pl .d{font-size:12.5px}.pl>div{display:none}.crumb{display:none}.card{padding:14px}}
 </style></head><body>
 <header class="top"><div class="logo"><i></i>Chilling Space</div><div class="crumb">Báo cáo chủ quán</div><span class="pill" id="upd"></span></header>
 <main class="wrap">
@@ -128,8 +128,7 @@ function render(d){const r=IDX[d];if(!r)return;dayButtons(d);
   ['− Giảm giá','Giảm giá quán chịu (tại quán và khuyến mãi app).','disc','cost'],['− Phí sàn','GrabFood 25%, ShopeeFood 18% giá trị đơn.','comm','cost'],['− Thuế sàn giữ lại','4,5% thuế GrabFood, ShopeeFood khấu trừ.','tax','cost'],
   ['= Doanh thu thuần','Tiền quán thực giữ lại từ bán hàng.','net','tot']];
  const RM=[...R,['− Giá vốn (19%)','Nguyên liệu và bao bì, 19% doanh thu.','cogs','cost'],['= Lợi nhuận gộp','Doanh thu thuần − giá vốn.','gp','tot'],
-  ['− Lương nhân viên','Tính cả tháng, không chia theo ngày.',x=>DATA.costs.staffMonth,'cost'],['− Điện, nước, internet','Tính cả tháng.',x=>DATA.costs.utilMonth,'cost'],['− Mặt bằng','Không mất phí.',x=>DATA.costs.rentMonth,'cost'],
-  ['− Quảng cáo Grab',`Quảng cáo tìm kiếm Grab, nhập tay${M.adsThrough?' (đến '+dt(M.adsThrough)+')':''}.`,x=>x.adsThrough?x.ads:null,'cost'],['= Lợi nhuận ròng (tháng)','Lợi nhuận gộp − chi phí cố định cả tháng − quảng cáo Grab.','np','tot']];
+  ['− Lương nhân viên','Tính cả tháng, không chia theo ngày.',x=>x.staff,'cost'],['− Điện, nước, internet','Tính cả tháng.',x=>DATA.costs.utilMonth,'cost'],['− Mặt bằng','Không mất phí.',x=>DATA.costs.rentMonth,'cost'],['= Lợi nhuận ròng (tháng)','Lợi nhuận gộp − chi phí cố định cả tháng.','np','tot']];
  const md=DATA.days.filter(x=>x.d.slice(0,7)===d.slice(0,7)&&x.d<=d),dim=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).getUTCDate(),mx=Math.max(...md.map(x=>x.day.g),1),byD={};md.forEach(x=>byD[x.d]=x);
  const H=[];
  H.push(A.n?`Doanh thu ${fK(T.g)}, ${dl(T.g,A.g)} so với TB ${A.n} ${W} trước; ${T.o} đơn.`:`Doanh thu ${fK(T.g)}; ${T.o} đơn.`);
@@ -163,7 +162,7 @@ ${ORD.filter(k=>M.ch[k]||(P&&P.ch[k])).map(k=>{const c=M.ch[k]||{o:0,g:0,net:0},
 <section class="card"><h3>Doanh thu theo món <small>lũy kế tháng</small></h3><p class="def">${DEFSKU}</p>${items(r.msku.all,10,null,M.g)}</section>
 </div><div class="pane" data-p="2">
 <section class="card"><ul class="hl">${H.map(h=>`<li>${h}</li>`).join('')}</ul></section>
-</div><p class="src">Nguồn: iPOS (Fabi), GrabFood, ShopeeFood (đơn ShopeeFood lấy từ Fabi). Số liệu giống báo cáo bán hàng hằng ngày; lợi nhuận ròng ở đây có trừ quảng cáo Grab.</p></div>`;
+</div><p class="src">Nguồn: iPOS (Fabi), GrabFood, ShopeeFood (đơn ShopeeFood lấy từ Fabi). Số liệu giống báo cáo bán hàng hằng ngày.</p></div>`;
  $('vs').textContent=A.n?`So với TB ${A.n} ${W} trước`:'';showTab();
  netChart(d);document.querySelectorAll('#cut button').forEach(b=>b.onclick=()=>{CUT=b.dataset.c;document.querySelectorAll('#cut button').forEach(x=>x.classList.toggle('on',x===b));$('heat').innerHTML=heat(d,CUT)});
  if(location.hash.slice(1)!==d)history.replaceState(null,'','#'+d)}
